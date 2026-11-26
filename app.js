@@ -16,6 +16,9 @@ const existing=safeParse(existingRaw);
 const fallback=safeParse(localStorage.getItem(LAST_GOOD_KEY));
 const restored=compatible(existing)?existing:(compatible(fallback)?fallback:null);
 state=restored?{...INITIAL(),...restored}:INITIAL();
+// Non-destructive profile migration. Synced account state owns profile thereafter.
+if(!state.profile){try{const p=JSON.parse(localStorage.getItem('leith_private_founder_profile_v3')||'null');if(p&&typeof p==='object'&&!Array.isArray(p))state.profile={displayName:String(p.displayName||'').slice(0,45),field:String(p.field||'').slice(0,90),mission:String(p.mission||'').slice(0,280),focus:String(p.focus||'').slice(0,210)}}catch{}}
+
 if(existingRaw&&!compatible(existing)&&!compatible(fallback)){
   alert('تعذر فتح البيانات السابقة. لن نمسح النسخة الموجودة. صدّر ملفًا احتياطيًا قبل التعديل.');
 }
@@ -126,8 +129,8 @@ el('taskDate').value=today();el('taskForm').onsubmit=e=>{e.preventDefault();cons
 el('taskFilter').onchange=renderTasks;
 el('taskList').onchange=e=>{const t=e.target.closest('[data-task-check]');if(!t)return;const item=state.tasks.find(x=>x.id===t.dataset.taskCheck);if(!item)return;item.done=t.checked;item.completedAt=t.checked?new Date().toISOString():null;save();renderTasks();renderReports()};
 el('taskList').onclick=e=>{const t=e.target.closest('[data-task-delete]');if(!t)return;if(!confirm('حذف المهمة من القائمة نهائيًا؟ احتفظ بنسخة احتياطية لو مهمة.'))return;state.tasks=state.tasks.filter(x=>x.id!==t.dataset.taskDelete);save();renderTasks();renderReports()};
-function renderGoals(){el('goalList').innerHTML=state.goals.slice().reverse().map(g=>{const progress=Math.max(0,Math.min(100,Number(g.current)/Number(g.target)*100||0));const days=daysUntil(g.due);const dayText=days===null?'بدون موعد':days<0?`متأخر ${Math.abs(days)} يوم`:days===0?'الموعد اليوم':`باقي ${days} يوم`;return `<article class="goal-card"><div class="goal-title"><b>${esc(g.title)}</b><button data-goal-delete="${esc(g.id)}" aria-label="حذف الهدف">×</button></div><div class="goal-numbers"><strong>${progress.toFixed(1)}%</strong><span>${esc(dayText)}</span></div><div class="bar"><i style="width:${progress}%"></i></div><div class="goal-foot"><small>${money(g.current)} / ${money(g.target)} ${esc(g.unit||'')}</small><button class="ghost" data-goal-edit="${esc(g.id)}">تحديث المنجز</button></div></article>`}).join('')||'<p class="quiet">ابدأ بإضافة هدف قابل للقياس عشان يظهر التقدم والوقت المتبقي.</p>'}
-el('goalForm').onsubmit=e=>{e.preventDefault();const target=Number(el('goalTarget').value),current=Number(el('goalCurrent').value),title=el('goalTitle').value.trim();if(!title||target<=0||current<0)return;state.goals.push({id:id(),title,dept:el('goalDept').value,target,current,unit:el('goalUnit').value.trim(),due:el('goalDue').value,createdAt:today()});if(save()){e.target.reset();renderGoals();renderReports()}};
+function renderGoals(){el('goalList').innerHTML=state.goals.slice().reverse().map(g=>{const progress=Math.max(0,Math.min(100,Number(g.current)/Number(g.target)*100||0));const days=daysUntil(g.due);const dayText=days===null?'بدون موعد':days<0?`متأخر ${Math.abs(days)} يوم`:days===0?'الموعد اليوم':`باقي ${days} يوم`;return `<article class="goal-card"><div class="goal-title"><b>${esc(g.title)}</b><button data-goal-delete="${esc(g.id)}" aria-label="حذف الهدف">×</button></div><div class="goal-numbers"><strong>${progress.toFixed(1)}%</strong><span>${esc(dayText)}</span></div><div class="bar"><i style="width:${progress}%"></i></div>${Array.isArray(g.milestones)&&g.milestones.length?`<details class="goal-milestones"><summary>المراحل (${g.milestones.length})</summary>${g.milestones.map((m,i)=>`<div>${i+1}. ${esc(m)}</div>`).join('')}</details>`:''}<div class="goal-foot"><small>${money(g.current)} / ${money(g.target)} ${esc(g.unit||'')}</small><button class="ghost" data-goal-edit="${esc(g.id)}">تحديث المنجز</button></div></article>`}).join('')||'<p class="quiet">ابدأ بإضافة هدف قابل للقياس عشان يظهر التقدم والوقت المتبقي.</p>'}
+el('goalForm').onsubmit=e=>{e.preventDefault();const target=Number(el('goalTarget').value),current=Number(el('goalCurrent').value),title=el('goalTitle').value.trim();if(!title||target<=0||current<0)return;state.goals.push({id:id(),title,dept:el('goalDept').value,target,current,unit:el('goalUnit').value.trim(),due:el('goalDue').value,createdAt:today(),milestones:el('goalMilestones')?.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12)||[]});if(save()){e.target.reset();renderGoals();renderReports()}};
 el('goalList').onclick=e=>{const edit=e.target.closest('[data-goal-edit]'),del=e.target.closest('[data-goal-delete]');if(edit){const g=state.goals.find(x=>x.id===edit.dataset.goalEdit);if(!g)return;const v=prompt(`المنجز الحالي لهدف: ${g.title}`,String(g.current));if(v===null)return;const n=Number(v);if(v.trim()===''||!Number.isFinite(n)||n<0){alert('اكتب رقمًا صحيحًا أكبر من أو يساوي صفر');return}g.current=n;save();renderGoals();renderReports()}if(del){if(!confirm('هل تريد حذف الهدف؟'))return;state.goals=state.goals.filter(x=>x.id!==del.dataset.goalDelete);save();renderGoals();renderReports()}};
 function renderMemories(){const names={goal:'هدف',preference:'تفضيل',decision:'قرار',note:'ملاحظة'};el('memoryList').innerHTML=state.memories.slice().reverse().map(m=>`<div class="memory-item"><div><small>${esc(names[m.type]||'ملاحظة')} · ${esc(m.date)}</small><p>${esc(m.text)}</p></div><div><button data-memory-edit="${esc(m.id)}" aria-label="تعديل">✎</button><button data-memory-del="${esc(m.id)}" aria-label="حذف">×</button></div></div>`).join('')||'<p class="quiet">لسه مفيش ذكريات محفوظة. أضف المعلومات اللي تحب ليث يرجع لها.</p>'}
 el('memoryForm').onsubmit=e=>{e.preventDefault();const text=el('memoryText').value.trim();if(!text)return;state.memories.push({id:id(),type:el('memoryType').value,text,date:today()});if(save()){e.target.reset();renderMemories()}};
@@ -208,4 +211,202 @@ leithReply=function(query){const q=String(query||'');if(/وصلت|فاضل|مل�
 const oldInitBrief=init;
 init=function(){oldInitBrief();renderDailyBrief()};
 
+
+// LEITH V2.4 · Standalone sections + highly visible personalized local advisor.
+// IMPORTANT: preserve KEY and old state, do not rename localStorage namespace.
+const routeIds=new Set(['ceo','leith-ai','briefing','tasks','goals','health','faith','habits','time','mind','finance','reports','vision','memory','library','cloud']);
+function route(){
+  let target=decodeURIComponent((window.location.hash||'#ceo').slice(1));
+  if(!routeIds.has(target))target='ceo';
+  document.querySelectorAll('main > section[data-view]').forEach(node=>{
+    const active=node.id===target;
+    node.classList.toggle('is-current',active);
+    node.setAttribute('aria-hidden',active?'false':'true');
+  });
+  document.querySelectorAll('.tabs a').forEach(a=>{
+    const active=a.dataset.route===target;
+    a.classList.toggle('active',active);
+    if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  document.title=(document.querySelector('.tabs a.active span:last-child')?.textContent||'الرئيسية')+' · LEITH CORPORATION';
+  window.scrollTo({top:0,behavior:'instant'});
+}
+window.addEventListener('hashchange',route);
+function timeGreeting(){const h=new Date().getHours();return h<12?'صباح الخير':h<18?'مساء الخير':'مساء النور'}
+function getLeithNudge(){
+ const d=today(),names=['الفجر','الظهر','العصر','المغرب','العشاء'];
+ const prayed=names.filter(p=>state.prayers[d]?.[p]);const notRecorded=names.filter(p=>!state.prayers[d]?.[p]);
+ const open=state.tasks.filter(t=>!t.done);
+ const due=open.filter(t=>t.date&&t.date<=d).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const goals=state.goals.map(g=>({title:g.title,remaining:Math.max(0,Number(g.target)-Number(g.current)),unit:g.unit||'',days:daysUntil(g.due),progress: Number(g.target)>0?Math.round(Number(g.current)/Number(g.target)*100):0}));
+ const soon=goals.filter(g=>g.remaining>0).sort((a,b)=>(a.days??99999)-(b.days??99999))[0];
+ const used=state.time.filter(t=>t.date===d).reduce((n,x)=>n+(Number(x.minutes)||0),0);
+ const study=state.study.filter(t=>t.date===d).reduce((n,x)=>n+(Number(x.minutes)||0),0);
+ let notes=[];
+ if(notRecorded.length)notes.push(`🕌 الصلوات اللي لسه ما سجلتهاش: ${notRecorded.join('، ')}. لو صليت ومش سجلت، حدّث المتابعة.`);
+ else notes.push('🕌 سجلت الصلوات الخمس النهارده. ربنا يتقبل منك.');
+ if(soon)notes.push(`🎯 هدف «${soon.title}»: وصلت ${Math.max(0,Math.min(100,soon.progress))}%، وفاضل ${money(soon.remaining)} ${soon.unit}${soon.days===null?'':soon.days>=0?`، قدامك ${soon.days} يوم`:`، الموعد فات من ${-soon.days} يوم`}.`);
+ else notes.push('🎯 سجّل هدفًا بتاريخ وقيمة مستهدفة، وأنا هقولك كل يوم فاضل كام.');
+ if(due.length)notes.push(`✅ عندك ${due.length} مهمة مستحقة أو متأخرة. البداية: «${due[0].title}».`);
+ else if(open.length)notes.push(`✅ عندك ${open.length} مهمة مفتوحة. اختار واحدة وابدأ بيها.`);
+ else notes.push('✅ مفيش مهام مفتوحة مسجلة.');
+ return {notes,prayed,notRecorded,open,soon,used,study,d};
+}
+function renderLeithCockpit(){
+ if(!document.getElementById('leithTodayMessage'))return;
+ const n=getLeithNudge();
+ el('leithGreeting').textContent=timeGreeting()+'! أنا ليث ✦';
+ el('leithTodayMessage').textContent=n.notes.join('\n');
+ el('aiDailyCallout').textContent='✦ رسالة ليث النهارده: '+n.notes.join('  |  ');
+ el('ceoPrayers').textContent=`${n.prayed.length} / 5`;
+ el('ceoPrayerMessage').textContent=n.notRecorded.length?`غير مسجلة: ${n.notRecorded.join('، ')}`:'الصلوات الخمس مسجلة';
+ el('ceoTasks').textContent=String(n.open.length);
+ el('ceoTaskMessage').textContent=n.open.length?'مهام مفتوحة تحتاج ترتيب':'لا توجد مهام مفتوحة';
+ el('ceoGoal').textContent=n.soon?`${Math.max(0,Math.min(100,n.soon.progress))}%`:'—';
+ el('ceoGoalMessage').textContent=n.soon?`${n.soon.title}: فاضل ${money(n.soon.remaining)} ${n.soon.unit}`:'أضف هدفًا قابلًا للقياس';
+ el('ceoGym').textContent=String(Object.values(state.finished).filter(Boolean).length);
+ el('ceoSpent').textContent=money(n.used);el('ceoUnlogged').textContent=money(Math.max(0,1440-n.used));
+ el('ceoTimeFill').style.width=`${Math.min(100,n.used/1440*100)}%`;
+ el('liveClock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
+}
+const v24PreviousSave=save;
+save=function(){const result=v24PreviousSave();if(result)renderLeithCockpit();return result};
+const v24OldReply=leithReply;
+leithReply=function(q){
+ const text=String(q||'');const n=getLeithNudge();
+ if(/صليت|صلواتي|صلاة النهارده|صلاه النهارده|الصلاة اليوم/.test(text))return `🕌 المسجل عندي ${n.prayed.length} من 5 صلوات النهارده. ${n.notRecorded.length?`اللي مش مسجلين: ${n.notRecorded.join('، ')}. التسجيل مش معناه إنك ما صليتش؛ اضغط على قسم الدين وحدّث سجلك.`:'كلهم متسجلين، ربنا يتقبل منك.'}`;
+ if(/اولويات|أولويات|ابدأ بإيه|ابدا بايه|محتاج اعمل|اعمل ايه/.test(text))return '✦ اقتراحي لخطواتك القادمة، بناءً على اللي سجلته:\n'+n.notes.map((x,i)=>`${i+1}. ${x}`).join('\n');
+ if(/هدف|اهداف|أهداف|فاضل|وصلت|تقدمي/.test(text)){
+  return state.goals.length?'🎯 أهدافك المسجلة:\n'+state.goals.map(g=>{let current=Number(g.current)||0,target=Number(g.target)||0,rest=Math.max(0,target-current),days=daysUntil(g.due),p=target>0?Math.round(Math.min(100,current/target*100)):0;return `• ${g.title}: وصلت ${p}%، الباقي ${money(rest)} ${g.unit||''}${days===null?'':days>=0?` · ${days} يوم على الموعد`:` · الموعد فات من ${-days} يوم`}`}).join('\n'):'🎯 لسه مفيش أهداف رقمية مسجلة. افتح قسم الأهداف، اكتب هدفك والقيمة اللي عايز توصلها وتاريخها.';
+ }
+ return v24OldReply(q)
+};
+document.querySelectorAll('[data-ceo-ask]').forEach(b=>b.addEventListener('click',()=>{window.location.hash='#leith-ai';setTimeout(()=>{askLeith(b.dataset.ceoAsk);el('aiQuestion').focus()},90)}));
+el('assistantFocus').onclick=()=>el('aiQuestion').focus();
+const v24OldInit=init;
+init=function(){v24OldInit();renderLeithCockpit();route()};
+setInterval(()=>{if(document.getElementById('liveClock'))el('liveClock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false})},60000);
+
+
+
+// LEITH V2.5: assistant uses existing data model; no hidden data upload or invented AI.
+const LEITH_LAST_VISIT_KEY='leith_corporation_v25_last_visit';
+const LEITH_LAST_GREETING_KEY='leith_corporation_v25_greeted_on';
+const leithWidget=document.getElementById('leithWidget');
+const leithDrawer=document.getElementById('leithDrawer');
+const leithButton=document.getElementById('leithCoreButton');
+const leithInput=document.getElementById('leithDrawerInput');
+const leithMessages=document.getElementById('leithDrawerMessages');
+const leithToast=document.getElementById('leithToast');
+const leithToastText=document.getElementById('leithToastText');
+function leithOpen(){
+ leithWidget.classList.add('open');leithDrawer.removeAttribute('inert');leithDrawer.setAttribute('aria-hidden','false');leithButton.setAttribute('aria-expanded','true');
+ el('leithNotification').hidden=true;leithToast.hidden=true;
+ setTimeout(()=>leithInput.focus(),80);
+}
+function leithClose(){leithWidget.classList.remove('open');leithDrawer.setAttribute('inert','');leithDrawer.setAttribute('aria-hidden','true');leithButton.setAttribute('aria-expanded','false');leithButton.focus()}
+leithButton.addEventListener('click',()=>leithWidget.classList.contains('open')?leithClose():leithOpen());
+el('leithClose').onclick=leithClose;
+el('leithToastClose').onclick=()=>{leithToast.hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&leithWidget.classList.contains('open'))leithClose()});
+function appendLeithMessage(txt,kind){let node=document.createElement('div');node.className='leith-msg '+kind;node.textContent=txt;leithMessages.appendChild(node);leithMessages.scrollTop=leithMessages.scrollHeight}
+function updateLeithToast(text){leithToastText.textContent=text;leithToast.hidden=false;el('leithNotification').hidden=false}
+const routeMap=[
+ [['الجيم','تمرين','صحة'],'health'],[['صلاه','صلاة','الدين','قران','قرآن'],'faith'],[['اهداف','أهداف','هدف'],'goals'],[['مهام','تودو','to-do'],'tasks'],[['مال','فلوس','مصروف'],'finance'],[['وقت','الوقت'],'time'],[['عادات','عادة'],'habits'],[['ذاكرة','ذكريات'],'memory'],[['تقارير','تقرير'],'reports'],[['مذاكرة','دراسة','تعلم'],'mind'],[['جورنال','موجز'],'briefing'],[['الرئيسية','المقر'],'ceo']
+];
+function openLeithRoute(q){if(!/^(افتح|وديني|روح|انتقل|وريني صفحة|اذهب)/.test(q))return null;for(const [terms,route] of routeMap){if(terms.some(t=>q.includes(t))){window.location.hash='#'+route;leithClose();return `فتحت صفحة ${terms[0]} ليك. ✦`}}return 'قولّي اسم الصفحة، زي: افتح الجيم، افتح المهام، أو افتح الفلوس.'}
+function reportLastSeven(){
+ let dates=Array.from({length:7},(_,i)=>addDays(today(),i-6));
+ let worked=dates.filter(d=>state.finished[d]).length;
+ let minutes=state.study.filter(x=>dates.includes(x.date)).reduce((a,x)=>a+(Number(x.minutes)||0),0);
+ let logged=state.time.filter(x=>dates.includes(x.date)).reduce((a,x)=>a+(Number(x.minutes)||0),0);
+ let done=state.tasks.filter(x=>x.done&&dates.includes(x.completedDate||'')).length;
+ return `📊 آخر 7 أيام (حسب السجل):\n• ${worked} تمرين مكتمل\n• ${Math.round(minutes)} دقيقة مذاكرة\n• ${Math.round(logged)} دقيقة وقت مسجلة\n• ${done} مهمة موثق تاريخ إنجازها هذا الأسبوع\nملاحظة: المهام القديمة اللي من غير تاريخ إتمام مش محسوبة في رقم الأسبوع.`;
+}
+function leithExecutiveResponse(q){
+ // Explicit user-confirmed mutations; no silent writes or money movement.
+ const askTask=String(q).match(/^(?:اضف|أضف|ضيف)\s+(?:مهمة|مهمه)\s+(.{2,140})$/i);
+ if(askTask){const title=askTask[1].trim();if(!confirm('ليث هيضيف مهمة جديدة باسم: '+title+'\nتأكيد الحفظ؟'))return 'تمام، ما حفظتش المهمة.';state.tasks.push({id:id(),title,dept:'other',date:today(),priority:'normal',done:false,createdAt:new Date().toISOString()});if(!save())return 'حصلت مشكلة أثناء الحفظ. راجع حالة التخزين.';renderTasks();renderReports();return '✓ أضفت المهمة «'+title+'» لليوم. تقدر تعدلها من صفحة المهام.'}
+ const expense=String(q).match(/^(?:سجل|سجّل|اضف|أضف)\s+(?:مصروف|صرف|مصاريف)\s+([0-9]+(?:\.[0-9]{1,2})?)\s*(.*)$/i);
+ if(expense){const amount=Number(expense[1]),note=(expense[2]||'مصروف من ليث').trim().slice(0,120);if(!Number.isFinite(amount)||amount<=0||amount>1000000000)return 'اكتب مبلغ صحيح أكبر من صفر.';if(!confirm('تسجيل مصروف '+money(amount)+' جنيه — '+note+'؟'))return 'تمام، ما سجلتش المصروف.';state.finance.push({id:id(),date:today(),type:'expense',amount,note});if(!save())return 'التسجيل فشل. راجع حالة الحفظ.';renderFinance();renderReports();return '✓ سجلت مصروف '+money(amount)+' جنيه في السجل.'}
+ const routeReply=openLeithRoute(q);if(routeReply!==null)return routeReply;
+ if(/اسبوع|أسبوع|الأسبوع|الاسبوع|weekly|تقرير الأسبوع|تقرير الاسبوع/.test(q))return reportLastSeven();
+ if(/رجعت|غيبت|غياب|آخر زيارة|اخر زيارة/.test(q))return getWelcomeBackNote();
+ if(/ذاكرة|افتكر|ذكريات|فاكر/.test(q))return leithReply(q);
+ if(/سجل|أضف|اضف|احذف|امسح|غير هدف|سدد/.test(q))return 'أقدر أفتحلك القسم المناسب وتعمل التعديل هناك مع زر الحفظ. مش هغيّر بياناتك من الشات بدون تأكيد. جرّب: افتح المهام أو افتح الأهداف.';
+ return leithReply(q);
+}
+function leithSend(q){
+ let txt=String(q||'').trim().slice(0,450);if(!txt)return;
+ appendLeithMessage(txt,'user');leithInput.value='';
+ appendLeithMessage(leithExecutiveResponse(txt),'assistant');
+}
+el('leithDrawerForm').addEventListener('submit',e=>{e.preventDefault();leithSend(leithInput.value)});
+document.querySelectorAll('[data-leith-prompt]').forEach(b=>b.addEventListener('click',()=>leithSend(b.dataset.leithPrompt)));
+// Last visit is tracked separately from important user state and doesn't mutate old records.
+const lastVisitRaw=localStorage.getItem(LEITH_LAST_VISIT_KEY);
+const lastVisit=lastVisitRaw&&/^\d{4}-\d{2}-\d{2}$/.test(lastVisitRaw)?lastVisitRaw:null;
+const leithDaysAway=lastVisit?Math.max(0,Math.round((new Date(today()+'T12:00:00')-new Date(lastVisit+'T12:00:00'))/86400000)-1):0;
+function getWelcomeBackNote(){
+ const n=getLeithNudge();
+ if(!lastVisit)return 'أهلاً بيك في LEITH! دي أول زيارة مسجلة عندي على المتصفح ده. تقدر تسجل تقدمك وأهدافك من الأقسام.';
+ return leithDaysAway>0?`نورت الشركة من تاني! ✦\nآخر زيارة مسجلة كانت ${lastVisit}، وفات ${leithDaysAway} يوم كامل من غير فتح الموقع على الجهاز ده.\n${n.open.length} مهمة لسه مفتوحة${n.soon?`، وأقرب هدف مسجل «${n.soon.title}» تقدمه ${Math.max(0,Math.min(100,n.soon.progress))}%`:''}.\nالأيام اللي غبت فيها مش معناها إنك ما أنجزتش؛ هي بس غير مسجلة هنا.`:
+ `أهلًا بعودتك! عندك ${n.open.length} مهمة مفتوحة. سجلت ${n.prayed.length} صلوات النهارده حسب سجلك، والباقي غير مسجل.`;
+}
+function initializeLeithMorning(){
+ try{
+  const greeted=localStorage.getItem(LEITH_LAST_GREETING_KEY);
+  if(greeted!==today()){
+   const n=getLeithNudge();
+   const title=leithDaysAway>0?`ليث لاحظ رجوعك بعد ${leithDaysAway} يوم غياب عن الموقع ✦`:
+    n.open.length?`${timeGreeting()} ✦ عندك ${n.open.length} مهمة مفتوحة`:'ليث جاهز يراجع يومك ✦';
+   updateLeithToast(title);
+   appendLeithMessage(getWelcomeBackNote(),'assistant');
+   localStorage.setItem(LEITH_LAST_GREETING_KEY,today());
+  }
+  localStorage.setItem(LEITH_LAST_VISIT_KEY,today());
+ }catch(e){/* local visit hints can fail without affecting main data */}
+}
+const leithSaved=save;
+save=function(){const result=leithSaved();if(result&&leithWidget.classList.contains('open')){
+ // Keep the summary fresh; do not invent new chat messages on every keystroke.
+ el('leithDrawerSub').textContent='آخر بياناتك محفوظة محليًا ✦';
+ }return result};
 init();
+initializeLeithMorning();
+
+
+// LEITH 2.6 — monthly report from actual logged entries, without invented progress.
+function buildMonthStats(month){
+ const prefix=/^\d{4}-(0[1-9]|1[0-2])$/.test(month)?month:today().slice(0,7);
+ const inMonth=v=>String(v||'').startsWith(prefix+'-');
+ const filter=(arr)=>Array.isArray(arr)?arr.filter(x=>inMonth(x.date)):[];
+ const sum=(a,k)=>a.reduce((s,x)=>s+(Number(x[k])||0),0);
+ const times=filter(state.time),study=filter(state.study),finance=filter(state.finance),foods=filter(state.foods);
+ const finished=Object.entries(state.finished||{}).filter(([day,done])=>inMonth(day)&&done).length;
+ const tasks=state.tasks.filter(x=>x.done&&x.completedAt&&inMonth(x.completedAt.slice(0,10)));
+ const completedPrayers=Object.entries(state.prayers||{}).filter(([d])=>inMonth(d)).reduce((n,[,p])=>n+Object.values(p).filter(Boolean).length,0);
+ const habitDays=Object.entries(state.habitChecks||{}).filter(([d])=>inMonth(d));
+ const habitChecks=habitDays.reduce((n,[,d])=>n+Object.values(d).filter(Boolean).length,0);
+ const deptsGrouped=depts.map(([key,label])=>({key,label,minutes:sum(times.filter(t=>t.dept===key),'minutes')})).sort((a,b)=>b.minutes-a.minutes);
+ return {month:prefix,minutes:sum(times,'minutes'),study:sum(study,'minutes'),finished,tasks:tasks.length,prayers:completedPrayers,habits:habitChecks,income:sum(finance.filter(x=>x.type==='income'),'amount'),expense:sum(finance.filter(x=>x.type==='expense'),'amount'),saving:sum(finance.filter(x=>x.type==='saving'),'amount'),calories:sum(foods,'calories'),deptsGrouped,goals:state.goals||[],daysWithData:new Set([...times,...study,...finance,...foods].map(x=>x.date)).size};
+}
+function renderMonthly(){
+ const input=el('monthlySelect');if(!input)return;const m=buildMonthStats(input.value);
+ const items=[['⏳','الوقت المسجل',`${money(m.minutes)} دقيقة`],['🏋️','التمارين المكتملة',`${m.finished}`],['📚','المذاكرة',`${money(Math.round(m.study/60*10)/10)} ساعة`],['✅','مهام اكتملت',`${m.tasks}`],['🕌','الصلوات المسجلة',`${m.prayers}`],['🌿','فحوص العادات',`${m.habits}`],['💰','دخل مسجل',`${money(m.income)} ج`],['📉','مصروف مسجل',`${money(m.expense)} ج`]];
+ el('monthMetrics').innerHTML=items.map(([icon,name,val])=>`<div class="month-metric"><span class="symbol">${icon}</span><span>${esc(name)}</span><strong>${esc(val)}</strong></div>`).join('');
+ const max=Math.max(1,...m.deptsGrouped.map(x=>x.minutes));
+ el('monthDeptBars').innerHTML=m.deptsGrouped.map(x=>`<div class="month-dept-row"><div class="month-dept-label"><span>${esc(x.label)}</span><b>${money(x.minutes)} د</b></div><div class="month-dept-track"><div class="month-dept-fill" style="width:${Math.max(0,x.minutes/max*100)}%"></div></div></div>`).join('');
+ const goalMsg=m.goals.length?m.goals.slice(0,4).map(g=>{const target=Number(g.target)||0,current=Number(g.current)||0;return `<div class="month-goal"><b>${esc(g.title)}</b><small>${target?Math.min(100,Math.max(0,current/target*100)).toFixed(1)+'% · ':''}المتبقي ${esc(money(Math.max(0,target-current)))} ${esc(g.unit||'')} ${g.due?' · '+esc(String(daysUntil(g.due)))+' يوم عن الموعد الحالي':''}</small></div>`}).join(''):'<p class="quiet">أضف هدفًا محددًا في صفحة الأهداف عشان تشوف المتبقي.</p>';
+ el('monthGoals').innerHTML=goalMsg;
+ const caption=`مراجعة شهر ${m.month} ✦\n`+(m.minutes||m.study||m.finished||m.tasks||m.prayers||m.income||m.expense?`سجلت ${money(m.minutes)} دقيقة موزعة على إداراتك، و${money(m.study)} دقيقة مذاكرة، و${m.finished} تمرين مكتمل. أنجزت ${m.tasks} مهمة مسجلة، واتسجل ${m.prayers} صلاة على مدار الشهر. دخل ${money(m.income)} ج، مصروف ${money(m.expense)} ج، وتحويش ${money(m.saving)} ج.\nالخطوة القادمة: راجع الأهداف المفتوحة وحدد أهم 3 أولويات للشهر الجديد.`:'مافيش سجلات كفاية للشهر ده لسه. لما تبدأ تسجيل وقتك ومهامك وتمارينك، ليث هيعرضها هنا.');
+ el('monthLeithLetter').textContent=caption;
+}
+el('monthlySelect').value=today().slice(0,7);
+el('monthlySelect').addEventListener('change',renderMonthly);
+el('monthlyPrint').addEventListener('click',()=>{document.body.classList.add('print-month');window.print();setTimeout(()=>document.body.classList.remove('print-month'),800)});
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-month'));
+const prevSaveV26=save;
+save=function(){const ok=prevSaveV26();if(ok){renderMonthly();window.dispatchEvent(new Event('leith:save'))}return ok};
+window.LEITH_DATA={get:()=>JSON.parse(JSON.stringify(state)),updateProfile:(p)=>{if(!p||typeof p!=='object')return false;state.profile={displayName:String(p.displayName||'').slice(0,45),field:String(p.field||'').slice(0,90),mission:String(p.mission||'').slice(0,280),focus:String(p.focus||'').slice(0,210)};return save()},replace:(v)=>{if(!compatible(v))throw new Error('نسخة بيانات غير متوافقة');const prev=localStorage.getItem(KEY);if(prev)localStorage.setItem('leith_backup_before_cloud_'+Date.now(),prev);state={...INITIAL(),...v};if(!save())throw new Error('تعذر الحفظ المحلي');location.reload()},key:KEY,compatible};
+renderMonthly();

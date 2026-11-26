@@ -1,37 +1,40 @@
-# LEITH CORPORATION V2 — GitHub Pages
+# LEITH CORPORATION V4 — FINAL GITHUB PACKAGE (Supabase-ready)
 
-**Upgrade of the existing LEITH site.** Keep the existing GitHub Pages URL and browser storage origin unchanged.
+## What is implemented
+- Full Arabic RTL responsive multi-view site using existing V1/V2/V3 application, same localStorage key `leith_corporation_v1` (no destructive reset).
+- Floating animated LEITH assistant with navigation, return greeting, data-based answers and monthly review.
+- New executive launchpad and upgraded background, animations, KPI cards, goal milestones, charts and reduced-motion support.
+- Personal profile is **now stored inside the same LEITH state**, and thus syncs once cloud is activated. Earlier V3 profile is migrated locally only when the state has no profile. Personal info is NOT hardcoded in source code.
+- Monthly CEO report with selected month, previous month comparison, browser Print/Save PDF. No automated email or scheduled report.
+- Cloud client for **Supabase Auth + own-user RLS + revision-based optimistic locking** and local-first autosave. When differences cannot be resolved automatically, user chooses upload/download manually. Files are not silently replaced.
 
-## What's new
-- Premium animated corporate hero artwork, responsive RTL design and accessible reduced-motion support.
-- To-Do list: categories, priorities, due dates, completed history.
-- Measurable goals: targets, current value, days remaining, progress percentage.
-- Reports: logged time across seven days, completed workouts, study hours, transactions, tasks.
-- LEITH Memory Vault: user-controlled local preferences/goals/decisions; rule-based assistant can recall saved notes.
-- All original sections preserved: time capital, health and gym, prayer and adhkar, study, finance, projects, original quotes, local LEITH assistant, export/import and undo.
+## Files to upload to GitHub Pages root
+`index.html`, `style.css`, `v4.css`, `app.js`, `v3.js`, `v4.js`, `cloud.js`, `cloud-config.js`, `schema.sql`, `README.md`.
 
-## CRITICAL: Backup first
-1. On your **current live site** click **تصدير بياناتي** and save the JSON file privately.
-2. Verify it is nonempty and keep a copy somewhere other than your browser.
-3. Do not delete browser data, rename domain, or upload backups to public GitHub.
-4. In GitHub repository `youssefbakr788-prog/LEITH-CORPORATION-`, replace **index.html**, **style.css**, **app.js**, **README.md** in the same root folder.
-5. GitHub Settings > Pages > main / (root) if not enabled.
-6. Refresh on the **same browser and same site URL**; records should continue from the existing `leith_corporation_v1` key.
-7. Test with a disposable task first. Check export JSON and undo before entering sensitive records.
+## START HERE: deploy safely
+1. Open current LEITH site in your usual browser and use **Export Data**. Save a JSON backup locally. **Never upload backups to GitHub**.
+2. Create a staging branch in GitHub `youssefbakr788-prog/LEITH-CORPORATION-` (note trailing hyphen). Upload all 10 files into repository root.
+3. Check all page navigation, assistant commands, workouts, money, tasks, goals and monthly reports. Merge staging into main after checking.
+4. Set up Supabase as described below. The GitHub Pages site **will not sync** until setup is completed.
 
-## Important limitations
-- Saving is **localStorage only**, plus browser-local snapshots. These are NOT backups safe from browser/device loss.
-- Phone and desktop **DO NOT sync yet**; remote Supabase Auth/RLS and migration still need to be built and tested.
-- LEITH assistant is **rule-based**, not generative AI; stored memories are editable/deletable on this browser only.
-- Never put private user data or AI API secret keys inside the public GitHub repo.
-- V2 does not claim that data can never be lost. Export JSON before EVERY update and regularly while using the site.
+## Supabase setup step by step
+1. Create a private Supabase project at https://supabase.com/dashboard . Remember the database password securely; do not commit it.
+2. Open **SQL Editor** and run `schema.sql` once. It creates `public.leith_state`, own-user RLS policies, and conflict-safe `leith_save_if_revision` RPC.
+3. Under **Authentication > Providers > Email**, enable email sign-in (OTP/magic link). Confirm your project's email delivery limits, especially if using free plan.
+4. Under **Authentication > URL Configuration** set **Site URL** to `https://youssefbakr788-prog.github.io/LEITH-CORPORATION-/` and include that EXACT URL under **Redirect URLs**. Also add a testing deployment URL if required.
+5. Under **Project Settings > API Keys** copy **Project URL** and **publishable/anon key**, NOT the `service_role` or `secret` key. In `cloud-config.js` set `{url:'https://YOUR_PROJECT.supabase.co',publishableKey:'YOUR_PUBLIC_KEY'}`.
+6. Commit only the browser-safe URL/publishable key to GitHub. The database is protected by RLS; confirm RLS is enabled before allowing users.
+7. Open the site on the browser that has your current data. Enter email in **☁️ Cloud** then click magic link. Select **⬆️ Upload device data** to make the initial cloud copy. Check that status shows sync active.
+8. On the second device sign in using the same email. Select **⬇️ Download cloud data** after verifying the account and backing up any local data. Ensure the dashboard shows data from the first device.
+9. Test with a small new task or non-sensitive test data, wait for cloud save confirmation, open second device or press **↻ Check sync** and verify same entry.
 
+## Data and privacy
+- This is not a live generative AI chatbot; LEITH uses deterministic rules and real logged data. No LLM API keys are included.
+- LocalStorage is device/browser specific. Account cloud sync needs setup and internet; offline edits stay local and may require conflict resolution on reconnection.
+- Profile/financial/faith data is sensitive. Do not share public screenshots/backups or push private JSON to GitHub.
+- Do not clear browser storage during migration. Export regularly and keep backups off-site.
+- Monthly reports are generated in browser when you open the page, and saved as PDF through browser Print/Save PDF. There is no background cron sending messages.
+- GitHub Pages is a static host. For fully autonomous daily notifications / real AI and scheduled reports, you need a secure backend (e.g. Supabase Edge Functions + cron), credentials, and explicit authorization.
 
-## V2.3 — LEITH DAILY INTELLIGENCE
-- New **جورنال ليث اليومي** right in the navigation. When the user opens the website, the dashboard uses existing local records to show today's logged time, open/completed tasks, study, workouts, habits, prayers, and goal percentage/remaining amount/days until due.
-- The advisor now responds to **«وصلت لفين وفاضل قد إيه؟»** with a locally computed progress briefing.
-- **حفظ عدد اليوم في الأرشيف** stores a dated snapshot into the same existing localStorage schema. Later visits can inspect past saved snapshots.
-- **طباعة / PDF** opens browser print; choose **Save as PDF** if desired.
-- All original project files and localStorage key (`leith_corporation_v1`) are preserved. Existing user data are merged, not reset.
-- **Important:** This is **NOT automatic 7am delivery while devices are off**. The report refreshes **when the user opens the site or data changes**. Future autonomous delivery, device sync and generative AI require a secure cloud backend and scheduled automation.
-- Before replacing GitHub files, export JSON from the CURRENT website and verify that the backup is saved away from the browser. Never upload private JSON to the public repo.
+## Tests
+Validate JavaScript syntax via `node --check app.js`, etc. Test manual actions in a browser; test cloud only after you personally set up Supabase.

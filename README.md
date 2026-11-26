@@ -1,26 +1,37 @@
-# LEITH CORPORATION — Your Life. Your Company.
+# LEITH CORPORATION V2 — GitHub Pages
 
-An evolving Arabic-first personal life operating system. Your time is your capital.
+**Upgrade of the existing LEITH site.** Keep the existing GitHub Pages URL and browser storage origin unchanged.
 
-## Run
-Open `index.html` in a browser, or host all files together using GitHub Pages (Settings → Pages → Deploy from a branch → main → /(root)). No build step needed.
+## What's new
+- Premium animated corporate hero artwork, responsive RTL design and accessible reduced-motion support.
+- To-Do list: categories, priorities, due dates, completed history.
+- Measurable goals: targets, current value, days remaining, progress percentage.
+- Reports: logged time across seven days, completed workouts, study hours, transactions, tasks.
+- LEITH Memory Vault: user-controlled local preferences/goals/decisions; rule-based assistant can recall saved notes.
+- All original sections preserved: time capital, health and gym, prayer and adhkar, study, finance, projects, original quotes, local LEITH assistant, export/import and undo.
 
-## First version
-- Daily time capital: 1440 minutes, with logged allocations across departments.
-- Gym: 40-day Anterior/Posterior program, per-set weight and rep recording, body logs, food, water, sleep.
-- Habit tracker, prayers, Quran/adhkar.
-- Learning time, financial transaction ledger, project list.
-- Original wisdom cards and sourced Quran verse and hadith excerpt.
-- Backup export/import JSON.
+## CRITICAL: Backup first
+1. On your **current live site** click **تصدير بياناتي** and save the JSON file privately.
+2. Verify it is nonempty and keep a copy somewhere other than your browser.
+3. Do not delete browser data, rename domain, or upload backups to public GitHub.
+4. In GitHub repository `youssefbakr788-prog/LEITH-CORPORATION-`, replace **index.html**, **style.css**, **app.js**, **README.md** in the same root folder.
+5. GitHub Settings > Pages > main / (root) if not enabled.
+6. Refresh on the **same browser and same site URL**; records should continue from the existing `leith_corporation_v1` key.
+7. Test with a disposable task first. Check export JSON and undo before entering sensitive records.
 
-## Data & privacy
-This MVP saves data **only in the browser's localStorage**, under `leith_corporation_v1`. GitHub Pages hosts static code and **does not** sync private data between browsers/devices. Export backups regularly. Clearing browser storage deletes locally saved data. Never publish real private logs in the GitHub repository. Use a private authenticated backend such as Supabase for cross-device sync later.
+## Important limitations
+- Saving is **localStorage only**, plus browser-local snapshots. These are NOT backups safe from browser/device loss.
+- Phone and desktop **DO NOT sync yet**; remote Supabase Auth/RLS and migration still need to be built and tested.
+- LEITH assistant is **rule-based**, not generative AI; stored memories are editable/deletable on this browser only.
+- Never put private user data or AI API secret keys inside the public GitHub repo.
+- V2 does not claim that data can never be lost. Export JSON before EVERY update and regularly while using the site.
 
-## Financial accounting
-Savings are modeled as transfers out of available cash into a savings bucket; they are **not** expenses. Balance displayed is the net of recorded income minus expenses and savings transfers; enter starting funds as an income/balance adjustment if required, clearly labeled. It is not a verified bank balance.
 
-## Program note
-An example workout program, not medical advice. Tailor intensity to fitness level and medical limitations. Nutrition and body-composition estimates are user-entered and not medical diagnoses.
-
-## Roadmap
-Progress charts, workout timer, editable exercise library, detailed project goals, dynamic calendar, verified religious library, searchable food database, secure cloud sync, automated tests and accessibility improvements.
+## V2.3 — LEITH DAILY INTELLIGENCE
+- New **جورنال ليث اليومي** right in the navigation. When the user opens the website, the dashboard uses existing local records to show today's logged time, open/completed tasks, study, workouts, habits, prayers, and goal percentage/remaining amount/days until due.
+- The advisor now responds to **«وصلت لفين وفاضل قد إيه؟»** with a locally computed progress briefing.
+- **حفظ عدد اليوم في الأرشيف** stores a dated snapshot into the same existing localStorage schema. Later visits can inspect past saved snapshots.
+- **طباعة / PDF** opens browser print; choose **Save as PDF** if desired.
+- All original project files and localStorage key (`leith_corporation_v1`) are preserved. Existing user data are merged, not reset.
+- **Important:** This is **NOT automatic 7am delivery while devices are off**. The report refreshes **when the user opens the site or data changes**. Future autonomous delivery, device sync and generative AI require a secure cloud backend and scheduled automation.
+- Before replacing GitHub files, export JSON from the CURRENT website and verify that the backup is saved away from the browser. Never upload private JSON to the public repo.

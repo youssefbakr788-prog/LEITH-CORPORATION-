@@ -1,3 +1,21 @@
+# LEITH V5.1 — JARVIS + Password-only entry
+
+**Site access password:** set by site owner (do not publish your personal password in README).
+
+Website unlock now uses a single password; no email required to open the website. The login is a **client-side UI lock, not cryptographic security**: GitHub Pages source can be inspected, and a determined visitor could bypass the lock. Do not rely on it to protect private personal data. Cloud synchronization remains protected separately using Supabase Auth and properly configured Row Level Security.
+
+The website passcode is remembered only for the browser tab/session; close browser and reopen to use the password again. Do not share your password with others.
+
+## Deployment
+
+Upload **all 12 files** from this ZIP to the repository root, including `access.js`. Commit and open the GitHub Pages URL. Make a backup of your JSON data first. Do not upload personal JSON backups or Supabase secret keys.
+
+## Supabase sync
+
+Use the **Cloud Sync** page to log in with your Supabase email/password **only if you want multi-device syncing**. This is distinct from the single site passcode. Your publishable key is fine in the frontend with correct RLS. Revoke the previously exposed `sb_secret_` key.
+
+---
+
 # LEITH CORPORATION V4 — FINAL GITHUB PACKAGE (Supabase-ready)
 
 ## What is implemented

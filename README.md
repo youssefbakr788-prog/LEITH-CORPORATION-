@@ -38,3 +38,15 @@
 
 ## Tests
 Validate JavaScript syntax via `node --check app.js`, etc. Test manual actions in a browser; test cloud only after you personally set up Supabase.
+
+
+## V5 • JARVIS Blue / Black / Silver + account password gate
+- `jarvis.css` overrides the previous purple and gold palette with midnight black, arc blue and platinum silver.
+- The full-screen LEITH lock screen is connected to **Supabase Auth Email+Password**. There is no hard-coded site password.
+- In Supabase Dashboard → Authentication → Providers → Email, enable Email provider, then choose whether email confirmation is required. Keep confirmation on for security.
+- The password login requires an Auth account created by the Sign up button. Password must be >= 8 characters, and Supabase may enforce stronger requirements.
+- Old magic-link login was replaced with email/password login in both welcome screen and Cloud Sync.
+- After logging in, open Cloud Sync and choose **Upload device data** or **Download cloud data** after reviewing. Existing V4 revision-aware conflict protection is retained.
+- IMPORTANT: **GitHub Pages files are public**. The password screen is not server protection of source code; Supabase Auth + database RLS protect private cloud records. Avoid uploading private documents or secrets. Existing localStorage data on a shared browser is not encrypted: use a trusted device.
+- Secret API keys must never go in GitHub. **Rotate the previously exposed `sb_secret_` key** from Supabase Dashboard if not already revoked.
+- Upload the whole extracted folder (11 files) to repository root and hard-refresh.

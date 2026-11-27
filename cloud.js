@@ -63,19 +63,42 @@ async function flush(){
 function queue(){pending=true;clearTimeout(timer);timer=setTimeout(flush,1300)}
 window.addEventListener('leith:save',()=>{if(connected&&!blocked)queue()});
 window.addEventListener('online',()=>{if(connected&&!blocked&&pending)queue()});
-async function login(e){e.preventDefault();if(!client){tell('لازم تكمّل إعداد Supabase الأول.');return}const email=$('cloudEmail').value.trim();if(!email)return;const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname+'#cloud'}});tell(error?'⚠️ '+error.message:'📩 بعتنالك رابط دخول على الإيميل. افتحه من نفس الجهاز.',error?'error':'')}
+const gate=document.getElementById('leithAuthGate');
+const gateForm=document.getElementById('leithGateForm');
+const gateEmail=document.getElementById('leithGateEmail');
+const gatePassword=document.getElementById('leithGatePassword');
+const gateNotice=document.getElementById('leithGateNotice');
+function gateMessage(msg,ok=false){if(gateNotice){gateNotice.textContent=msg;gateNotice.classList.toggle('ok',ok)} }
+function revealApp(){document.body.classList.add('leith-authenticated');gate?.setAttribute('aria-hidden','true');document.getElementById('leith-auth-failsafe')?.remove();}
+function lockApp(msg='من فضلك سجل دخولك'){document.body.classList.remove('leith-authenticated');gate?.removeAttribute('aria-hidden');gateMessage(msg);}
+async function submitCredentials(email,password,mode='login'){
+ if(!client){gateMessage('تعذر الاتصال بخدمة تسجيل الدخول. تأكد من الإنترنت وإعدادات Supabase.');return false;}
+ if(!email||!password||password.length<8){gateMessage('اكتب إيميل صحيح وباسورد لا يقل عن 8 أحرف.');return false;}
+ gateMessage(mode==='signup'?'جاري إنشاء حسابك…':'جاري تسجيل الدخول…');
+ const out=mode==='signup'?await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await client.auth.signInWithPassword({email,password});
+ if(out.error){const msg='⚠️ '+out.error.message;gateMessage(msg);tell(msg,'error');return false;}
+ if(mode==='signup'&&!out.data.session){gateMessage('✅ الحساب اتعمل. افتح إيميلك واضغط رابط تأكيد الحساب، وبعدها سجل دخول.');tell('تم إنشاء حساب. راجع إيميلك لتأكيد الحساب.','ok');return true;}
+ if(out.data.session?.user){user=out.data.session.user;showUser();revealApp();gateMessage('تم تسجيل الدخول ✓',true);setTimeout(check,0);return true;}
+ gateMessage('مفيش جلسة دخول نشطة. راجع تأكيد الإيميل.');return false;
+}
+async function login(e){e.preventDefault();await submitCredentials($('cloudEmail').value.trim(),$('cloudPassword').value,'login');}
+async function signupCloud(){await submitCredentials($('cloudEmail').value.trim(),$('cloudPassword').value,'signup');}
+async function gateSubmit(e){e.preventDefault();await submitCredentials(gateEmail.value.trim(),gatePassword.value,'login')}
+gateForm?.addEventListener('submit',gateSubmit);
+document.getElementById('leithGateSignup')?.addEventListener('click',async()=>submitCredentials(gateEmail.value.trim(),gatePassword.value,'signup'));
+$('cloudSignupBtn')?.addEventListener('click',signupCloud);
 form.addEventListener('submit',login);
-$('cloudLogout').addEventListener('click',async()=>{if(client)await client.auth.signOut();user=null;connected=false;blocked=true;showUser();tell('تم تسجيل الخروج. النسخة المحلية موجودة.')});
+$('cloudLogout').addEventListener('click',async()=>{if(!confirm('هتخرج من حسابك. بيانات هذا المتصفح هتفضل موجودة عليه، فمتستخدمش الجهاز المشترك. تحب تكمّل؟'))return;if(client)await client.auth.signOut();user=null;connected=false;blocked=true;showUser();lockApp('تم تسجيل الخروج. ادخل بحسابك لاستكمال الاستخدام.');tell('تم تسجيل الخروج. البيانات المحلية لم تُحذف.');});
 $('cloudPull').addEventListener('click',pull);$('cloudPush').addEventListener('click',push);$('cloudRetry').addEventListener('click',check);
-if(!config.url||!config.publishableKey){tell('⏺ الحفظ المحلي شغال. أضف Supabase URL وPublishable Key في cloud-config.js ثم شغل schema.sql علشان تفعّل المزامنة.');}
+if(!config.url||!config.publishableKey){tell('⏺ أضف إعدادات Supabase في cloud-config.js.');lockApp('محتاج إعداد اتصال Supabase عشان كلمة المرور تشتغل.');}
 else {
  try{
   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
   client=createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const session=await client.auth.getSession();
-  user=session.data.session?.user||null;showUser();if(user)await check();
-  client.auth.onAuthStateChange((_event,session)=>{const newUser=session?.user||null;if(newUser?.id===user?.id)return;user=newUser;connected=false;blocked=true;showUser();if(user)setTimeout(check,0)});
- }catch(e){tell('⚠️ تعذر تشغيل Supabase: '+e.message,'error')}
+  user=session.data.session?.user||null;showUser();if(user){revealApp();await check()}else{lockApp("سجل دخولك أو أنشئ حسابك عشان تفتح LEITH.")}
+  client.auth.onAuthStateChange((_event,session)=>{const newUser=session?.user||null;if(newUser?.id===user?.id)return;user=newUser;connected=false;blocked=true;showUser();if(user){revealApp();setTimeout(check,0)}else lockApp('تم تسجيل الخروج. سجل دخولك مرة تانية.');});
+ }catch(e){tell('⚠️ تعذر تشغيل Supabase: '+e.message,'error');lockApp('خطأ الاتصال: '+e.message)}
 }
 // Every 25s: if cloud has newer revision, never overwrite local work.
 setInterval(async()=>{

@@ -1,0 +1,37 @@
+/* LEITH: Midnight Black / Electric Blue / Silver only */
+:root{color-scheme:dark;--bg:#05080e;--card:#101824;--stroke:#29415a;--white:#edf4fc;--muted:#9cacbe;--purple:#53b7ff;--blue:#53b7ff;--green:#aebdcc;--gold:#c3cfdd;--accent:#55baff;--silver:#c2cfdd}
+html{scroll-behavior:auto;scroll-padding-top:0}
+body{background:radial-gradient(ellipse at 85% 4%,#103357 0%,transparent 38%),linear-gradient(135deg,#04070c,#0a111c 65%,#05080f)!important;color:#eaf2fa}
+.top,.tabs{background:#07101cef!important;border-color:#29415a!important}
+.brandmark,.primary{background:linear-gradient(130deg,#1683d5,#68c5ff)!important;color:#03111f!important;border-color:#66c2ff!important;box-shadow:0 6px 24px #145c9540}
+.tabs a.active,.tabs a:hover{background:#123354!important;color:#cde9ff!important}
+:is(.panel,.metric,.big-stat,.chief-card,.time-focus-card,.snapshot-tile,.v4-kpi,.v4-launch,.v3-owner-glass,.ai-panel,.ai-side,.goal-card,.report-card,.brief-hero,.brief-kpi,.project-card,.task-item,.month-metric,.auth-card){background:linear-gradient(145deg,#111e2d,#0a111c)!important;border-color:#28445f!important}
+:is(.ghost,.ai-quick button,.prompt-row button){background:#122236!important;color:#dbe9f6!important;border-color:#35536c!important}
+:is(.hero,.section) :is(h1,h2,h3,h4,strong,b){text-shadow:none}
+:is(.eyebrow,.overline,.v4-kicker,.v3-kicker,.v4-label,.accent,.heading-dot,.v3-neon,.hero h1 em,.hero h2 em,.principle-panel em,.chief-welcome,.text-link,.v4-launch em){color:#66bdff!important}
+:is(.tag,.pill,.ai-badge){color:#a9d9ff!important;border-color:#386185!important;background:#11253a!important}
+:is(.tag.green,.tag.gold,.tag.purple,.tag.blue){color:#b9d6ec!important;border-color:#385772!important}
+:is(.tile-icon.mint,.tile-icon.gold,.tile-icon.purple,.tile-icon.cyan){background:#17324b!important;color:#83c9ff!important}
+:is(input,select,textarea,.entry,.exercise,.habit-item,.check-item,.learning-grid div){background:#091522!important;color:#e7f1fa!important;border-color:#31506b!important}
+:where(input,select,textarea,button,a):focus-visible{outline-color:#76c9ff!important}
+:where(input[type="checkbox"],input[type="radio"]){accent-color:#49b5ff!important}
+.bar,.focus-track,.report-track,.month-dept-track{background:#25364a!important}
+.bar i,.focus-track span,.report-track i,.month-dept-fill{background:linear-gradient(90deg,#146bb5,#6ecaff)!important}
+.orbit-art .o1,.orbit-art .o2,.orbit-art .o3{border-color:#407dab80!important;box-shadow:0 0 30px #258de122!important}
+.orbit-core{background:linear-gradient(145deg,#153b5d,#091522)!important;border-color:#67beff!important;box-shadow:0 0 54px #198cd055!important}
+.orbit-core b,.orbit-star{color:#b5dfff!important;filter:drop-shadow(0 0 10px #238ac8)}
+.ai-user{background:#17436b!important;border-color:#297caf!important}
+.ai-leith{background:#13283c!important;border-color:#335874!important}
+.verse,.hadith{border-color:#72b7e7!important;background:#101f31!important}
+.verse small,.save-status,.bot-status,.live-dot{color:#9dd2f7!important}
+.live-dot{background:#64baff!important;box-shadow:0 0 12px #4ca7e0!important}
+main{min-height:calc(100dvh - 156px)}
+/* Departments are isolated pages; only current section is visible. */
+main > section[data-view]{display:none!important;visibility:hidden!important;animation:none!important}
+main > section[data-view].is-current{display:block!important;visibility:visible!important;animation:leithEnter .25s ease both!important}
+main > section[data-view].is-current.hero{display:block!important;min-height:0}
+main > section[data-view].is-current:not(.hero){min-height:calc(100dvh - 210px);padding-block:34px 70px}
+@keyframes leithEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.tabs{scrollbar-width:thin;overscroll-behavior-x:contain}.tabs a{flex-shrink:0}
+@media(max-width:650px){.top-right{flex-wrap:wrap;justify-content:flex-end}.tabs{height:auto;min-height:56px}.v2-hero{padding-inline:0!important}.orbit-art{opacity:.24;pointer-events:none}}
+@media print{main > section[data-view].is-current{display:block!important}.tabs,.top{display:none!important}}

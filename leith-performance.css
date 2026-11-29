@@ -1,0 +1,45 @@
+/* LEITH V6: streamlined JARVIS. Loaded LAST, overrides legacy CSS safely. */
+:root {color-scheme:dark;--bg:#050911;--card:#0c1723;--white:#e6eff8;--muted:#99aebe;--stroke:#25445a;--purple:#43b7ff;--blue:#43b7ff;--green:#aabecd;--gold:#c0cad3;--v4-violet:#43b7ff;--v4-gold:#c0cad3}
+html{scroll-behavior:auto!important}
+body{background:linear-gradient(155deg,#03070e,#091827 62%,#050913)!important;color:#e5eff8!important}
+/* Remove constant moving/filtered full-screen layers: expensive on lower-end phones */
+body::before,body::after{animation:none!important;filter:none!important;transform:none!important;will-change:auto!important}
+body::before{inset:0!important;background:radial-gradient(ellipse at 80% 0%,rgba(24,116,183,.13),transparent 46%)!important}
+body::after{opacity:.10!important;background-size:88px 88px!important;mask-image:none!important}
+.top,.tabs{background:#091521f5!important;backdrop-filter:none!important;border-color:#25445a!important}
+.brandmark{background:linear-gradient(120deg,#0e77b6,#67c3ff)!important;color:#03111d!important}
+.tabs a.active,.tabs a:hover{background:#12324b!important;color:#dcefff!important}
+.primary,.auth-submit{background:linear-gradient(115deg,#1386cb,#60c8ff)!important;color:#07121f!important;border-color:#5dbdff!important;box-shadow:none!important}
+.ghost{background:#102030!important;border-color:#28445c!important;color:#dbe8f6!important}
+:is(.panel,.card,.goal-card,.v4-launch,.v4-kpi,.chief-card,.time-focus-card,.snapshot-tile,.prompt-panel,.principle-panel,.v3-owner-glass,.ai-panel,.ai-side,.entry,dialog){background:#0c1928!important;border-color:#2a4961!important;box-shadow:0 6px 22px rgba(0,0,0,.13)!important}
+:is(.eyebrow,.overline,.v4-kicker,.v4-label,.accent,.chief-welcome,.heading-dot){color:#6acaff!important}
+.live-dot{background:#60beff!important;box-shadow:0 0 10px #429cda55!important}
+:is(.tile-icon.mint,.tile-icon.gold,.tile-icon.purple,.tile-icon.cyan){background:#122c43!important;color:#83d0ff!important}
+:where(input,textarea,select){background:#081421!important;color:#e6f1fb!important;border-color:#31536e!important}
+:where(button,a,input,textarea,select):focus-visible{outline:2px solid #73c8ff!important;outline-offset:3px!important}
+/* ROUTING: show only one major module, never a long continuous stream. */
+main > section[data-view]{display:none!important;visibility:hidden!important}
+main > section[data-view].is-current{display:block!important;visibility:visible!important;animation:leithViewIn .22s cubic-bezier(.2,.7,.2,1) both!important;min-height:calc(100dvh - 170px)}
+main > section[data-view].is-current.hero{min-height:0}
+@keyframes leithViewIn{from{opacity:.5;transform:translate3d(0,6px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+/* Remove duplicated promotional material, keep personal profile editor and all data functions. */
+.v4-launch,.v3-quick-reach{display:none!important}
+/* Stop repeated decorative orbit animations and per-card stagger loops. */
+.v4-launch::before,.orbit-art span,.orbit-art .o1,.orbit-art .o2,.orbit-art .o3,.v3-planet-ring,.v3-starfield{animation:none!important}
+.reveal,.v4-kpi{animation:none!important}
+button,.primary,.ghost,.tabs a,.snapshot-tile{transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease!important}
+@media (hover:hover){.primary:hover,.ghost:hover,.snapshot-tile:hover{transform:translateY(-2px)!important}}
+@media(max-width:780px){.top,.tabs{backdrop-filter:none!important}.top-right{gap:7px;flex-wrap:wrap}.tabs{overscroll-behavior-x:contain}.tabs a{flex-shrink:0;padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Compact command palette */
+#leithFastPalette[hidden]{display:none!important}
+#leithFastPalette{position:fixed;inset:0;z-index:10010;display:grid;place-items:start center;padding:13vh 16px 16px;background:#020711bd}
+#leithFastPalette .lf-box{width:min(580px,100%);background:#0b1827;border:1px solid #407399;border-radius:18px;box-shadow:0 18px 75px #000b;padding:18px}
+#leithFastPalette input{width:100%;padding:13px 16px;border:1px solid #4a7594;border-radius:12px;background:#0b2336;color:#fff;font-size:16px}
+#leithFastPalette .lf-results{max-height:45vh;overflow:auto;margin-top:10px}
+#leithFastPalette .lf-results a{display:flex;justify-content:space-between;gap:20px;padding:11px;border-radius:9px;color:#dcecf8}
+#leithFastPalette .lf-results a:hover,#leithFastPalette .lf-results a:focus-visible{background:#153d5c}
+#leithFastPalette .lf-foot{display:flex;justify-content:space-between;margin-top:10px;color:#91aabd;font-size:12px}
+#leithPerfStatus{font-size:11px;color:#94c9e9;direction:ltr;white-space:nowrap}
+.lf-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:9px}
+.lf-close{border:1px solid #355b79;background:#122538;color:#e3f5ff;border-radius:9px;padding:4px 10px}

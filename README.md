@@ -1,3 +1,25 @@
+# LEITH V9 — Mobile UI Update (based on complete V8)
+
+This package contains all the V8 files plus `leith-mobile.css` and `leith-mobile.js` and an updated `index.html`.
+
+## Updated mobile UI
+- Touch-friendly fixed bottom navigation: Dashboard, Tasks (including Faith/Habits), Money, Health, and More.
+- More menu provides all existing remaining sections and backup import/export/undo.
+- Mobile dashboard has compact two-column KPI cards and simpler header.
+- Responsive single-column forms, better typography, iOS keyboard zoom prevention, safer bottom spacing and viewport safe-area support.
+- Reduced continuous decorative elements and lighter section transitions.
+- Original desktop look remains unchanged.
+- No changes to existing app.js, cloud.js, career.js, or any browser data storage key.
+
+## Deploy
+1. On your CURRENT LEITH website and SAME browser, click Export data and keep the JSON safely off GitHub.
+2. Extract ZIP, upload its **contents** into repository root (not a nested folder) and replace matching files.
+3. Commit, wait for GitHub Pages deployment, open on phone and refresh; if old styles remain, clear SITE CACHE ONLY, not site storage.
+4. Test adding task, recording a prayer and a habit, saving finance, exporting backup and opening Career OS.
+
+## Safety / limitations
+The single LEITH passcode is only a client-side visual gate, not a secure server login. Avoid storing secrets in publicly served files. Mobile responsiveness was checked by inspecting CSS/JS and static checks; actual behavior can vary across devices. Career OS may need its own further mobile tuning.
+
 # LEITH V8 — Clean Dashboard + All-in-One Tasks
 
 ## Changes

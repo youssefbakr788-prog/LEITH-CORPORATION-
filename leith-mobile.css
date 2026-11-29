@@ -1,0 +1,105 @@
+/* LEITH V9 MOBILE — blue/black/silver; mobile-first ergonomic enhancement.
+   The existing localStorage, tasks, career and Supabase code are unchanged. */
+:root { --m-blue:#55bbf7; --m-bg:#060d17; --m-silver:#b5c9db; }
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body { min-width:0; overflow-x:clip; }
+main,header,.top,nav,.tabs, main>section {min-width:0;}
+img,video,svg,canvas { max-width:100%; }
+input,select,textarea { max-width:100%; }
+/* Mobile nav exists only when enabled in JS. */
+.leith-mobile-dock,.leith-mobile-more { display:none; }
+@media(max-width:760px){
+  html {scroll-padding-top:12px;}
+  body {padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;}
+  body:not(.leith-authenticated) {padding-bottom:0!important;}
+  .top {position:sticky!important;top:0!important;z-index:70!important;min-height:58px!important;height:auto!important;padding:9px 12px!important;display:flex!important;justify-content:space-between;gap:8px;background:#06121eeF!important;border-bottom:1px solid #244c68!important;}
+  .brand {font-size:16px!important;gap:7px!important;min-width:0;}
+  .brandmark {width:34px!important;height:34px!important;flex:0 0 auto;}
+  .brand small {font-size:7px!important;letter-spacing:1.7px!important;}
+  .top-right {flex-wrap:nowrap!important;gap:5px!important;justify-content:flex-end;min-width:0;}
+  .top-right #exportBtn,.top-right .import,.top-right #undoBtn {display:none!important;}
+  .top-right .save-status {display:inline-block!important;max-width:102px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px!important;}
+  .top-right .live-dot {display:inline-block!important;flex:0 0 auto;}
+  /* More menu makes all independent views available without horizontal scrolling. */
+  .tabs {display:none!important;}
+  main {width:100%!important;max-width:none!important;padding-inline:14px!important;min-height:calc(100dvh - 148px)!important;}
+  main>section[data-view]:not(#ceo){padding:20px 0 45px!important;min-height:calc(100dvh - 142px)!important;}
+  main>section[data-view].is-current{animation:leithMobileIn .18s ease-out both!important;}
+  @keyframes leithMobileIn {from {opacity:.65;transform:translateY(5px)} to {opacity:1;transform:none}}
+  #ceo.hero {padding:20px 0 40px!important;min-height:0!important;}
+  #ceo .orbit-art {display:none!important;}
+  #ceo>h1,#ceo>.eyebrow,#ceo>.lead,#ceo>.hero-actions,#ceo>.ticker {display:none!important;}
+  .ceo-command {margin-top:0!important;padding-bottom:18px!important;}
+  .v8-dashboard {margin:0 0 16px!important;padding:15px!important;border-radius:17px!important;}
+  .v8-dashboard-heading{gap:9px!important;margin-bottom:14px!important;align-items:start!important;}
+  .v8-dashboard-heading h2{font-size:clamp(23px,6vw,32px)!important;line-height:1.3!important;}
+  .v8-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+  .v8-summary-card{padding:13px 11px!important;min-width:0!important;min-height:106px!important;border-radius:13px!important;}
+  .v8-summary-card strong{font-size:clamp(18px,5vw,26px)!important;overflow-wrap:anywhere;}
+  .v8-dash-footer{font-size:10px!important;gap:6px!important;}
+  .dashboard-grid,.snapshot-grid,.v4-kpi-grid,.capital-layout,.two-col,.ai-layout,.command-bottom,.v4-bottom,.v4-launch-top{grid-template-columns:minmax(0,1fr)!important;}
+  .dashboard-grid,.snapshot-grid,.command-bottom,.v4-kpi-grid{gap:10px!important;}
+  .snapshot-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .snapshot-tile{min-width:0!important;padding:12px!important;}
+  .dash-heading{flex-wrap:wrap;gap:8px!important;margin-bottom:14px!important;}
+  .dash-heading h2 {font-size:25px!important;}
+  .glass-clock{padding:7px 11px!important;font-size:16px!important;}
+  .time-focus-card,.v4-launch,.panel,.big-stat,.metric,.goal-card,.report-card,.brief-hero {border-radius:15px!important;padding:15px!important;min-width:0!important;}
+  .v4-launch {margin:14px 0!important;}
+  .metrics,.report-grid,.brief-kpis,.dept-tiles,.projects {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;}
+  .finance-form,.compact-form{grid-template-columns:minmax(0,1fr)!important;}
+  .finance-form>* ,.compact-form>* {min-width:0!important;grid-column:1/-1!important;}
+  .heading,.section-head {display:block!important;}
+  .heading h2,.section-head h2 {font-size:clamp(23px,6vw,31px)!important;line-height:1.42!important;}
+  .heading p,.section-head p {font-size:13px!important;}
+  .heading .tag {display:inline-flex!important;margin-top:10px!important;}
+  .v8-task-jump{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;}
+  .v8-task-jump button{font-size:12px!important;padding:10px 6px!important;white-space:normal;line-height:1.45;}
+  .task-item {padding:11px!important;gap:8px!important;}
+  .task-item label {min-width:0;}
+  .task-item label span {min-width:0;overflow-wrap:anywhere;}
+  .task-list,.goal-list,.entries {max-height:none!important;}
+  .report-card strong,.metric b {font-size:clamp(19px,5vw,30px)!important;overflow-wrap:anywhere;}
+  .v7-header-actions{gap:5px!important;flex-wrap:wrap;}
+  #v7Status {display:none!important;}
+  .v7-toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:12px!important;max-width:none!important;}
+  button,a,input,select,textarea{touch-action:manipulation;}
+  button,.primary,.ghost,input,select,textarea{min-height:44px;}
+  input,select,textarea{font-size:16px!important;} /* prevents zoom-in on iOS when focusing forms */
+  /* Dock */
+  .leith-mobile-dock {position:fixed!important;bottom:0;left:0;right:0;z-index:900;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:0;height:calc(69px + env(safe-area-inset-bottom,0px));padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));background:rgba(5,16,28,.97);border-top:1px solid #285576;box-shadow:0 -10px 34px rgba(0,0,0,.4);backdrop-filter:blur(10px);}
+  body:not(.leith-authenticated) .leith-mobile-dock {display:none!important;}
+  .leith-mobile-dock a,.leith-mobile-dock button{display:flex;min-height:54px;min-width:0;align-items:center;justify-content:center;flex-direction:column;gap:1px;background:transparent;border:1px solid transparent;border-radius:12px;text-decoration:none;color:#a9bfd1;font-family:inherit;font-size:10px!important;font-weight:800;line-height:1.2;padding:5px 1px;}
+  .leith-mobile-dock .leith-dock-icon{font-size:21px;line-height:1.25;}
+  .leith-mobile-dock :is(.active,[aria-current="page"]){border-color:#32658b!important;background:#123451!important;color:#a6e0ff!important;}
+  .leith-mobile-dock :is(a,button):focus-visible{outline:2px solid #67c7ff;outline-offset:-2px;}
+  .leith-mobile-more{display:none;position:fixed;z-index:901;inset:0;background:rgba(0,5,10,.66);padding:0 12px calc(78px + env(safe-area-inset-bottom,0px));align-items:flex-end;}
+  .leith-mobile-more.open{display:flex!important;}
+  .leith-mobile-more-panel{width:100%;max-height:min(70dvh,610px);overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(145deg,#10243a,#070f1a);border:1px solid #396b90;box-shadow:0 30px 85px #0009;border-radius:20px;padding:18px;}
+  .leith-mobile-more-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px;}
+  .leith-mobile-more-head strong{font-size:19px;color:#e6f5ff;}
+  .leith-mobile-more-head button{background:#142d44;border:1px solid #37688b;color:#e1f2ff;border-radius:10px;width:42px;height:42px;min-height:42px;}
+  .leith-mobile-more-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+  .leith-mobile-more-links a,.leith-mobile-more-links button{display:flex;align-items:center;gap:8px;text-decoration:none;text-align:right;color:#deeeff;padding:12px;background:#122941;border:1px solid #31516b;border-radius:12px;min-width:0;min-height:49px;font:800 13px Cairo,sans-serif;overflow-wrap:anywhere;}
+  .leith-mobile-more-links a.active{border-color:#64c4ff;background:#14476f;}
+  .leith-mobile-more-links .leith-mob-utility{background:#172538;}
+  .leith-mobile-more-links a span:first-child{font-size:19px;}
+  body.leith-mobile-menu-open{overflow:hidden!important;}
+  .auth-gate{min-height:100dvh!important;overflow-y:auto!important;}
+  .auth-card{width:100%!important;max-width:460px!important;box-sizing:border-box!important;}
+  .auth-reactor{max-width:130px!important;}
+  .v7-shade{padding:10px!important;}
+  .v7-sheet{max-height:calc(100dvh - 20px)!important;padding:16px!important;}
+  .v3-dialog{max-width:calc(100vw - 22px)!important;}
+  footer{padding-bottom:26px!important;}
+}
+@media(max-width:380px){
+ main{padding-inline:10px!important}
+ .snapshot-grid,.v8-summary-grid{gap:7px!important}
+ .v8-summary-card{padding:11px 8px!important}
+ .leith-mobile-dock a,.leith-mobile-dock button{font-size:9px!important}
+ .leith-mobile-more-panel{padding:12px}
+ .leith-mobile-more-links{gap:6px}
+}
+@media(min-width:761px) { .leith-mobile-dock,.leith-mobile-more{display:none!important} }
+@media(prefers-reduced-motion:reduce){ main>section[data-view].is-current {animation:none!important} }

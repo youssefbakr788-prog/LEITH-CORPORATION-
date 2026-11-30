@@ -21,17 +21,20 @@
   <button data-page="faith" class="nav-link"><span class="nav-ico">✧</span> NOOR <small>Faith</small></button>
   <button data-page="finance" class="nav-link"><span class="nav-ico">◈</span> RIZQ <small>Finance</small></button>
   <button data-page="mind" class="nav-link"><span class="nav-ico">⌘</span> IDRIS <small>Growth</small></button>
+  <button data-page="dreams" class="nav-link"><span class="nav-ico">✦</span> Dreams & Goals</button>
+  <button data-page="notifications" class="nav-link"><span class="nav-ico">♧</span> Notifications</button>
   <button data-page="roadmap" class="nav-link"><span class="nav-ico">◇</span> Life Roadmap</button>
   <button data-page="brief" class="nav-link"><span class="nav-ico">▤</span> Daily Brief</button>
  </nav>
  <div class="sidebar-bottom"><div class="mini-status"><i></i><span>LOCAL MODE</span><small>Supabase later</small></div><button class="profile-trigger" data-page="settings"><span class="avatar">Y</span><span><b id="sideUsername">Founder</b><small>CEO / Personal OS</small></span><span class="chevron">›</span></button></div>
 </aside>
 <div class="main-area">
-<header class="topbar"><div class="breadcrumb"><span class="muted">LEITH /</span> <span id="crumb">Command Center</span></div><div class="top-actions"><span id="saveIndicator" class="saved-indicator"><i></i> Saved locally</span><button id="topDate" class="top-date"></button><button class="icon-button" data-page="settings" title="Settings" aria-label="Settings">⚙</button></div></header>
+<header class="topbar"><div class="breadcrumb"><span class="muted">LEITH /</span> <span id="crumb">Command Center</span></div><div class="top-actions"><span id="saveIndicator" class="saved-indicator"><i></i> Saved locally</span><button id="topDate" class="top-date"></button><button class="icon-button" data-page="notifications" title="Notifications" aria-label="Notifications">♧</button><button class="icon-button" data-page="settings" title="Settings" aria-label="Settings">⚙</button></div></header>
 <main class="content" id="appContent" tabindex="-1"></main>
 </div>
 </div>
-<nav class="mobile-nav" aria-label="Mobile navigation"><button data-page="home" class="mobile-link active"><span>◫</span>Home</button><button data-page="tasks" class="mobile-link"><span>☑</span>Tasks</button><button data-page="health" class="mobile-link"><span>♡</span>Health</button><button data-page="finance" class="mobile-link"><span>◈</span>Money</button><button data-page="settings" class="mobile-link"><span>☷</span>More</button></nav>
+<nav class="mobile-nav" aria-label="Mobile navigation"><button data-page="home" class="mobile-link active"><span>◫</span>Home</button><button data-page="tasks" class="mobile-link"><span>☑</span>Tasks</button><button data-page="health" class="mobile-link"><span>♡</span>Health</button><button data-page="finance" class="mobile-link"><span>◈</span>Money</button><button data-page="finance" class="mobile-link"><span>◈</span>Money</button><button data-page="dreams" class="mobile-link"><span>✦</span>Dreams</button><button data-page="settings" class="mobile-link"><span>☷</span>More</button></nav>
+<div id="leithLock" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle"><form id="unlockForm" class="lock-card" autocomplete="off"><div class="brand" style="margin:0 0 25px"><span class="brand-symbol">L</span><div class="brand-word">LEITH<span>CORPORATION</span></div></div><div class="eyebrow">PRIVATE COMMAND CENTER</div><h1 id="lockTitle">Welcome back, Founder.</h1><p>Enter the LEITH passcode to open your workspace.</p><label for="unlockPassword" class="label">PASSCODE</label><input id="unlockPassword" class="field" type="password" autocomplete="current-password" placeholder="Enter passcode" required><p id="lockError" class="lock-error" aria-live="polite"></p><button class="btn btn-primary lock-submit" type="submit">Unlock LEITH →</button><small>Local screen lock only. Not secure cloud authentication.</small></form></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 </body>

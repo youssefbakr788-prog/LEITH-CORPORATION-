@@ -1,102 +1,38 @@
-// LEITH Cloud Sync — Opt-in, explicit conflict resolution and RLS.
-const $ = id => document.getElementById(id);
-const form = $('cloudLoginForm'), status = $('cloudState'), config=globalThis.LEITH_CLOUD_CONFIG||{};
-const dataApi=globalThis.LEITH_DATA;
-let client=null, user=null, rev=null, connected=false, blocked=true, busy=false, pending=false, timer=null;
-let syncedText='';
-function tell(text,kind=''){status.textContent=text;status.className='cloud-status '+kind;}
-const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const lastKey=()=>user?'leith_cloud_last_synced_'+user.id:null;
-function noteSynced(){if(user)try{localStorage.setItem(lastKey(),JSON.stringify(current()))}catch{}}
-async function safeReceive(r){if(!dataApi.compatible(r.payload))throw new Error('نسخة سحابية غير متوافقة');backupLocal();rev=r.revision;connected=true;blocked=false;pending=false;syncedText=JSON.stringify(r.payload);noteSyncedRemote(r.payload);dataApi.replace(r.payload)}
-function noteSyncedRemote(payload){if(user)try{localStorage.setItem(lastKey(),JSON.stringify(payload))}catch{}}
-const current=()=>dataApi.get();
-function backupLocal(){const str=JSON.stringify(current(),null,2);const file=new Blob([str],{type:'application/json'});const a=document.createElement('a');const u=URL.createObjectURL(file);a.href=u;a.download=`LEITH-before-cloud-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-async function remote(){let {data,error}=await client.from('leith_state').select('payload, revision').eq('user_id',user.id).maybeSingle();if(error)throw error;return data}
-function showUser(){ $('cloudUser').textContent=user?'👤 متصل بحساب '+user.email:'غير مسجل دخول';}
-async function check(){
- if(!user)return;
- try{
-  const r=await remote();
-  if(!r){rev=0;connected=false;blocked=true;tell('السحابة فاضية. اضغط «رفع بيانات الجهاز» لإنشاء أول نسخة خاصة بحسابك.');return;}
-  rev=r.revision;
-  if(eq(current(),r.payload)){connected=true;blocked=false;pending=false;syncedText=JSON.stringify(current());noteSynced();tell('✓ بيانات الجهاز والسحابة متطابقة. المزامنة التلقائية مفعّلة','ok');return;}
-  const last=localStorage.getItem(lastKey());
-  if(last && last===JSON.stringify(current())){tell('↻ بيانات جديدة من جهازك التاني. جاري تحديث النسخة المحلية بأمان…');await safeReceive(r);return;}
-  // No automatic replace: user must choose the correct side before autosync.
-  connected=false;blocked=true;tell('⚠️ بيانات الجهاز مختلفة عن السحابة. اختار «تنزيل» أو «رفع» يدويًا بعد نسخة احتياطية. لن نستبدل أي نسخة تلقائيًا.','error');
- }catch(e){connected=false;blocked=true;tell('⚠️ تعذر التحقق من السحابة: '+e.message,'error')}
+/* Optional Supabase cloud sync. Local-first; auth+RLS; conflict-safe revision saves. */
+(()=>{'use strict';
+const cfg=window.LEITH_SUPABASE_CONFIG||{},app=window.LEITH_APP,$=id=>document.getElementById(id);
+let db=null,user=null,revision=null,remoteTime=null,pending=false,busy=false,saveTimer=0,started=false;
+const status=(text,ok=false)=>{for(const id of ['syncStatus','cloudStatus']){const n=$(id);if(n){n.textContent=text;n.className='cloud-state '+(ok?'status-ok':'status-warn')}}};
+const info=text=>{if($('syncExplanation'))$('syncExplanation').textContent=text};
+const toast=t=>app.notify(t);
+window.LEITH_CLOUD={get connected(){return !!user},get ready(){return !!db},sync:()=>syncNow(true)};
+async function fetchDocument(){const {data,error}=await db.from('leith_state').select('payload,revision,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;return data}
+function setRemote(r){revision=r.revision;remoteTime=r.updated_at;}
+async function attach(){if(!user)return;try{status('CHECKING CLOUD…');const r=await fetchDocument();if(!r){const {data,error}=await db.from('leith_state').insert({user_id:user.id,payload:app.getState()}).select('payload,revision,updated_at').single();if(error)throw error;setRemote(data);pending=false;status('CLOUD · SYNCED',true);toast('Created private cloud document');return}
+setRemote(r);const local=app.getState();if(JSON.stringify(local)!==JSON.stringify(r.payload)){if(confirm('Cloud account already contains LEITH data. Load it onto this device? Cancel to preserve this device’s local data and export a backup before resolving.')){app.setState(r.payload);pending=false;status('CLOUD · SYNCED',true)}else {pending=true;status('SYNC PAUSED · DIFFERENT DATA');info('Local/cloud data differ. Export a backup, then LOAD CLOUD TO THIS DEVICE, or sync manually with caution.')}}else{pending=false;status('CLOUD · SYNCED',true)}
+}catch(e){status('CLOUD · ERROR');info('Sync error: '+(e.message||String(e)));toast('Cloud connection failed')}}
+async function saveCloud(){if(!db||!user||revision===null||busy||!pending)return;busy=true;try{
+ const latest=await fetchDocument();if(!latest||latest.revision!==revision){status('CONFLICT · RESOLVE');info('Another device changed this account. Local edits are safe on this device. Export a local backup, then load cloud data manually.');return}
+ const snapshot=app.getState();const {data,error}=await db.rpc('leith_save',{expected_revision:revision,new_payload:snapshot});if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row||!row.new_revision)throw Error('Save not confirmed');revision=Number(row.new_revision);remoteTime=row.saved_at;
+ // If user edited during network request, keep pending true and re-save.
+ pending=JSON.stringify(snapshot)!==JSON.stringify(app.getState());status(pending?'CLOUD · QUEUED':'CLOUD · SYNCED',!pending);if(pending)schedule();
+}catch(e){status('SAVE FAILED · LOCAL SAFE');info('Your latest edits are still saved on this device. '+(e.message||String(e)))}finally{busy=false}}
+function schedule(){clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,1200)}
+async function syncNow(manual=false){if(!db||!user){status('LOCAL ONLY');if(manual)toast('Configure Supabase and sign in first');return}if(busy)return;try{
+ const r=await fetchDocument();if(r&&revision!==null&&r.revision!==revision){status('REMOTE CHANGES FOUND');info('Another device has updated the cloud. Your local data has not been overwritten. Export a backup and load cloud data to reconcile.');if(manual)toast('Cloud changed on another device; please resolve.');return}
+ if(pending){await saveCloud();return}if(r&&JSON.stringify(r.payload)!==JSON.stringify(app.getState())){app.setState(r.payload);setRemote(r);status('CLOUD · UPDATED',true)}else{status('CLOUD · SYNCED',true)}
+}catch(e){status('SYNC ERROR');info(e.message||String(e))}}
+async function loadCloud(){if(!user||!db){toast('Sign in first');return}try{const r=await fetchDocument();if(!r){toast('No cloud backup exists yet');return}if(!confirm('Replace this device’s local data with cloud data? Export a backup before proceeding.'))return;app.setState(r.payload);setRemote(r);pending=false;status('CLOUD · LOADED',true);toast('Cloud data loaded') }catch(e){toast('Failed: '+e.message)}}
+async function signIn(e){e?.preventDefault();if(!db){toast('Configure config.js first');return}const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<8){toast('Enter email and password (8+ characters)');return}status('SIGNING IN…');const {error}=await db.auth.signInWithPassword({email,password});if(error){status('LOGIN FAILED');toast(error.message)}else{$('authPassword').value='';toast('Signed in')}}
+async function signUp(){if(!db){toast('Configure Supabase first');return}const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<8){toast('Enter email and password (8+ characters)');return}const {data,error}=await db.auth.signUp({email,password});if(error)toast(error.message);else toast(data.session?'Account ready':'Check email for the confirmation link')}
+async function signOut(){if(!db)return;await db.auth.signOut();user=null;revision=null;pending=false;status('LOCAL ONLY');info('Signed out. Local data remains on this device.')} 
+async function init(){if(started)return;started=true;$('authForm').onsubmit=signIn;$('signUp').onclick=signUp;$('signOut').onclick=signOut;$('syncNow').onclick=()=>syncNow(true);$('cloudDownload').onclick=loadCloud;
+ if(!cfg.url||!cfg.publishableKey){status('LOCAL ONLY');info('To sync phone + PC: run supabase-schema.sql in Supabase, then paste Project URL and publishable key in config.js and deploy over HTTPS.');return}
+ try{const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');db=mod.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}});window.addEventListener('leith:changed',()=>{if(!user)return;pending=true;status('CLOUD · PENDING');schedule()});
+ db.auth.onAuthStateChange((event,session)=>{const id=session?.user?.id||null;if(id&&id!==user?.id){user=session.user;revision=null;setTimeout(attach,0)}else if(!id&&user){user=null;revision=null;pending=false;status('LOCAL ONLY')}});
+ const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session?.user){if(!user){user=data.session.user;await attach()}}else status('SIGN IN TO SYNC');
+ window.addEventListener('online',()=>syncNow());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+ }catch(e){status('CLOUD OFFLINE');info('Cannot load Supabase SDK or connect: '+(e.message||String(e)))}
 }
-async function push(){
- if(!user){tell('سجل دخولك الأول');return}if(busy)return;
- if(!confirm('هترفع بيانات الجهاز الحالية لحسابك. لو فيه بيانات سحابية مختلفة، ممكن تستبدلها. هل أنت متأكد إن دي النسخة الصحيحة؟'))return;
- backupLocal();busy=true;
- try{
-  let r=await remote();
-  if(!r){let out=await client.from('leith_state').insert({user_id:user.id,payload:current()});if(out.error)throw out.error;rev=1;}
-  else { // explicit overwrite, still optimistic to protect concurrent edits
-   const out=await client.rpc('leith_save_if_revision',{p_expected:r.revision,p_payload:current()});
-   if(out.error)throw out.error;if(out.data==null)throw new Error('جهاز تاني حفظ أثناء عملية الرفع. أعد الفحص.');rev=out.data;
-  }
-  syncedText=JSON.stringify(current());connected=true;blocked=false;pending=false;noteSynced();tell('✓ النسخة السحابية اتحدثت، والحفظ التلقائي شغّال','ok');
- }catch(e){connected=false;blocked=true;tell('⚠️ الرفع فشل: '+e.message,'error')}finally{busy=false}
-}
-async function pull(){
- if(!user){tell('سجل دخولك الأول');return}if(busy)return;
- if(!confirm('هتنزل بيانات السحابة وتستبدل عرض بيانات الجهاز. هيتعمل تصدير احتياطي محلي الأول. متأكد؟'))return;
- busy=true;
- try{let r=await remote();if(!r||!dataApi.compatible(r.payload))throw new Error('مفيش نسخة سحابية متوافقة');await safeReceive(r)}catch(e){tell('⚠️ التنزيل فشل: '+e.message,'error')}finally{busy=false}
-}
-async function flush(){
- if(!user||!connected||blocked||busy||!pending)return;
- const payload=current();const serialized=JSON.stringify(payload);
- if(serialized===syncedText){pending=false;return}
- busy=true;tell('↻ جاري حفظ آخر التعديلات على السحابة…');
- try{
-  const result=await client.rpc('leith_save_if_revision',{p_expected:rev,p_payload:payload});
-  if(result.error)throw result.error;
-  if(result.data===null){connected=false;blocked=true;tell('⚠️ جهاز تاني عدّل البيانات. المزامنة متوقفة لحماية التغييرات. راجع نسختك ثم اختار تنزيل أو رفع.','error');return}
-  rev=result.data;syncedText=serialized;noteSyncedRemote(payload);pending=JSON.stringify(current())!==syncedText;tell(pending?'↻ فيه تعديلات جديدة قيد الحفظ':'✓ تم حفظ البيانات على السحابة','ok');
-  if(pending)queue();
- }catch(e){pending=true;tell('⚠️ تعذر الرفع. البيانات لسه محفوظة محليًا وسيُعاد المحاولة: '+e.message,'error')}finally{busy=false}
-}
-function queue(){pending=true;clearTimeout(timer);timer=setTimeout(flush,1300)}
-window.addEventListener('leith:save',()=>{if(connected&&!blocked)queue()});
-window.addEventListener('online',()=>{if(connected&&!blocked&&pending)queue()});
-// LEITH website access code is handled in access.js.
-// Supabase login below is separate and used only for cross-device synchronization.
-async function submitCredentials(email,password,mode='login'){
- if(!client){tell('تعذر الاتصال بـSupabase. راجع الإعدادات والإنترنت.','error');return false}
- if(!email||!password||password.length<8){tell('اكتب إيميل وباسورد حساب Supabase (8 أحرف على الأقل).','error');return false}
- const out=mode==='signup'?await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await client.auth.signInWithPassword({email,password});
- if(out.error){tell('⚠️ '+out.error.message,'error');return false}
- if(mode==='signup'&&!out.data.session){tell('تم إنشاء الحساب. راجع البريد الإلكتروني للتأكيد.','ok');return true}
- if(out.data.session?.user){user=out.data.session.user;showUser();setTimeout(check,0);tell('✓ تم تسجيل الدخول إلى Supabase','ok');return true}
- tell('راجع تأكيد البريد الإلكتروني.');return false;
-}
-async function login(e){e.preventDefault();await submitCredentials($('cloudEmail').value.trim(),$('cloudPassword').value,'login');}
-async function signupCloud(){await submitCredentials($('cloudEmail').value.trim(),$('cloudPassword').value,'signup');}
-$('cloudSignupBtn')?.addEventListener('click',signupCloud);
-form.addEventListener('submit',login);
-$('cloudLogout').addEventListener('click',async()=>{if(!confirm('هتخرج من حسابك. بيانات هذا المتصفح هتفضل موجودة عليه، فمتستخدمش الجهاز المشترك. تحب تكمّل؟'))return;if(client)await client.auth.signOut();user=null;connected=false;blocked=true;showUser();tell('تم تسجيل الخروج. البيانات المحلية لم تُحذف.');});
-$('cloudPull').addEventListener('click',pull);$('cloudPush').addEventListener('click',push);$('cloudRetry').addEventListener('click',check);
-if(!config.url||!config.publishableKey){tell('⏺ أضف إعدادات Supabase في cloud-config.js لمزامنة الأجهزة؛ الموقع يعمل بكلمة المرور المحلية.');}
-else {
- try{
-  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  client=createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const session=await client.auth.getSession();
-  user=session.data.session?.user||null;showUser();if(user){await check()}
-  client.auth.onAuthStateChange((_event,session)=>{const newUser=session?.user||null;if(newUser?.id===user?.id)return;user=newUser;connected=false;blocked=true;showUser();if(user){setTimeout(check,0)}});
- }catch(e){tell('⚠️ تعذر تشغيل Supabase: '+e.message,'error');/* Cloud unavailable; local website still opens. */}
-}
-// Every 25s: if cloud has newer revision, never overwrite local work.
-setInterval(async()=>{
- if(!client||!user||!connected||blocked||busy||pending)return;
- try{const r=await remote();if(!r){connected=false;blocked=true;tell('⚠️ نسخة السحابة مش موجودة. توقفت المزامنة.','error');return}
- if(r.revision!==rev){
-   if(JSON.stringify(current())===syncedText){tell('↻ لقيت تغييرات من جهازك التاني. هحدّث النسخة المحلية بأمان…');await safeReceive(r);return;}
-   connected=false;blocked=true;tell('⚠️ فيه تغييرات محلية وسحابية مختلفة. اختار أي نسخة تحتفظ بيها بعد نسخة احتياطية.','error')}
-
- }catch{ /* retry next interval */ }
-},25000);
+if(app)init();else window.addEventListener('leith:ready',init,{once:true});
+})();

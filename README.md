@@ -16,3 +16,10 @@ A mobile-first Arabic/English birthday surprise website with starfield, optional
 - The birthday countdown uses `Africa/Cairo` date parts and targets Jan 1. The surprise is accessible ahead of the birthday for testing and preview. The countdown is informational, not a hard lock.
 - The user's progress is saved only in localStorage on their device. There is no external database or hidden network transfer.
 - Photos, personalized messages and any optional real soundtrack are **not included**. Replace sample content before sharing.
+
+## Version 2.0
+- No personal photos or photo album. No quiz.
+- Secret phrase: بحبك (type it in the form). This is a playful gate and not secure access control.
+- Enchanted Rose: 7 animated petals, custom text in content.js.
+- Catch My Heart: click/tap 15 falling hearts in 60 seconds; 5/10/15 milestones.
+- Works locally by opening index.html. Upload all files together to GitHub Pages.

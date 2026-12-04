@@ -1,25 +1,39 @@
-# OUR LITTLE UNIVERSE ❤️ — For Lola
+# OUR LITTLE UNIVERSE — LOLA Birthday Edition · V3 Luxury
 
-A mobile-first Arabic/English birthday surprise website with starfield, optional playful PIN, birthday reveal, galaxy navigation, interactive cake, photo book, 5-question quiz, envelope letter, 5 gifts, celebration and downloadable card.
+A creative and interactive birthday site for Lola, crafted from HTML/CSS/SVG/Canvas. It contains **no personal photos** and requires no backend.
 
-## Quick start
-1. Open `index.html` in your browser.
-2. The default playful PIN is `0101`. There is also a skip option.
-3. Open `content.js` to customize PIN, memory captions, quiz questions and gifts.
-4. Add your own photos to `assets/memory-1.jpg` through `assets/memory-5.jpg`. Without images, placeholders are shown intentionally.
-5. Edit `index.html` for the long letter text and names.
-6. For free hosting, upload all files as-is to a new GitHub repository (do **not** replace your LEITH site), then configure GitHub Pages from the root of `main`.
+## Start
 
-## Important notes
-- The site is functional offline except for its Google Fonts, which have system fallbacks. The background music is generated from WebAudio at user interaction, with no external track.
-- The PIN is **not secure authentication**. Anyone with access to the deployed site can view the JavaScript and content. GitHub Pages sites should be regarded as public. Avoid uploading private pictures, secret audio or identifying sensitive info unless you accept public access. Use access-controlled hosting for truly private material.
-- The birthday countdown uses `Africa/Cairo` date parts and targets Jan 1. The surprise is accessible ahead of the birthday for testing and preview. The countdown is informational, not a hard lock.
-- The user's progress is saved only in localStorage on their device. There is no external database or hidden network transfer.
-- Photos, personalized messages and any optional real soundtrack are **not included**. Replace sample content before sharing.
+Open `index.html` in Chrome, Edge, or Safari, or publish the whole folder with all adjacent files. Use the cinematic “Open Your Gift” button (or skip). On the original secret page, the phrase is `بحبك`. You can customize messages in `content.js`.
 
-## Version 2.0
-- No personal photos or photo album. No quiz.
-- Secret phrase: بحبك (type it in the form). This is a playful gate and not secure access control.
-- Enchanted Rose: 7 animated petals, custom text in content.js.
-- Catch My Heart: click/tap 15 falling hearts in 60 seconds; 5/10/15 milestones.
-- Works locally by opening index.html. Upload all files together to GitHub Pages.
+## Experiences
+
+1. **Rose Rain / heart**: layered canvas petals rain, then converge into a stylized heart.
+2. **Magic Gift**: an animated burgundy gift box with gold bow, interactive opening.
+3. **Journey Through Stars**: LOVE / DREAMS / FOREVER / LOLA typographic portal.
+4. **Galactic hub** with rose, heart, cake, gifts, letter, and final scene.
+5. **Infinite Bouquet**: build a 22-rose bouquet, saves count locally.
+6. **Birthday Wish**: interactive cake, blow candles and write wish (stored on this device only).
+7. **Twelve Letters**: envelope grid and accessible letter dialog.
+8. **Butterfly Garden**: six interactive stylized SVG butterflies.
+9. **Catch My Heart**: collect 15 hearts within 60 seconds.
+10. **Enchanted Rose**: seven-stage opening SVG flower enclosed in a glass bell.
+
+## Project files
+
+- `index.html`: full experience
+- `style.css`: original site and V2 styles
+- `script.js`: original app interactions (updated navigation)
+- `content.js`: personalizable messages and phrase
+- `luxury.css`: V3 styling
+- `luxury.js`: V3 animations and interactions
+
+## Notes
+
+The visuals are handcrafted illustrated/vector/CSS and motion graphics; they are **not live footage or actual 3D photogrammetry**. They are designed to feel dimensional, clear, and professional while remaining fast on phones. `prefers-reduced-motion` is respected where possible. Music is optional and only activates on user interaction. Photos are not used. Audio and the site have no required external APIs (Google Fonts optional).
+
+Password is a **playful gate, not secure access control**. GitHub Pages makes the website and its client code public. The birthday is January 1 Cairo time. The content and game progress stay in localStorage.
+
+## Quality checks
+
+`node --check script.js` and `node --check luxury.js` passed. A full Chromium visual/interaction test was attempted, but the environment blocked both file and loopback navigation; please review on phone/desktop before sending.

@@ -5,7 +5,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const storageKey = 'lola-universe-v1';
 let state = {}; try { state=JSON.parse(localStorage.getItem(storageKey))||{} } catch {state={}}
 const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}};
-const ids=['intro','secret','reveal','hub','cake','rose','hearts','letters','gifts','final'];
+const ids=['intro','secret','reveal','hub','cake','rose','hearts','letters','gifts','final','bouquet','butterflies','twelve'];
 let current='intro',toastTimer=null;
 const toast=msg=>{const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3000)};
 function show(id){if(!ids.includes(id))id='intro';if(current==='hearts' && id!=='hearts')stopHeartGame();current=id;$$('.screen').forEach(el=>el.classList.toggle('active',el.id===id));window.scrollTo({top:0,behavior:'instant'});if(id==='reveal')playReveal();if(id==='gifts')drawGifts();if(id==='rose')renderRose();if(id==='hub')updateCountdown();state.last=id;persist()}
